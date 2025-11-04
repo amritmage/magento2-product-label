@@ -1,0 +1,20 @@
+{
+    "name": "razecode/module-productlabel",
+    "description": "Magento 2 Product Custom Label module",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "authors": [
+        {
+          "name": "Razecode Technologies",
+          "email": "razecodetechnologies@gmail.com"
+        }
+    ],
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Razecode\\ProductLabel\\": ""
+        }
+    }
+}

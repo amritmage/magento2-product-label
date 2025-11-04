@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="admin-2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="editor"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit" name="razecode_productlabel_edit"/>
+        </referenceContainer>
+        <referenceContainer name="left">
+            <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tabs" name="razecode_productlabel_edit_tabs">
+                <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Main" name="razecode_productlabel_edit_tab_main"/>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">main_section</argument>
+                    <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_main</argument>
+                </action>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">razecode_productlabel</argument>
+                    <argument name="block" xsi:type="array">
+                        <item name="label" xsi:type="string">Assign to product</item>
+                        <item name="title" xsi:type="string">Assign to product</item>
+                        <item name="url" xsi:type="helper" helper="Razecode\ProductLabel\Helper\Data::getProductLabelUrl"></item>
+                        <item name="class" xsi:type="string">ajax</item>
+                    </argument>
+                </action>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

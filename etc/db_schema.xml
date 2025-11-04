@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    
+    <table name="razecode_productlabel" resource="default" comment="Product Label table">
+        <column xsi:type="int" name="productlabel_id" padding="11" unsigned="true" nullable="false" identity="true" comment="Product Label ID"/>
+        <column xsi:type="int" name="is_active" padding="10" nullable="false" comment="Label Status"/>
+        <column xsi:type="varchar" name="productlabel_name" length="255" nullable="false" comment="Label Title"/>
+        <column xsi:type="varchar" name="label_image" length="255" nullable="false" comment="Label Image"/>
+        <column xsi:type="varchar" name="label_position" length="255" nullable="false" comment="Label Position"/>
+        <column xsi:type="int" name="sortorder" padding="10" nullable="true" comment="Sort Order"/>
+        <column xsi:type="int" name="less_days" padding="10" unsigned="false" nullable="true" identity="false" comment="Less than Days"/>
+        <column xsi:type="text" name="category_group" nullable="true" comment="Assign Category"/>
+        
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="productlabel_id"/>
+        </constraint>
+    </table>
+
+    <table name="razecode_productlabel_product_rel" resource="default" comment="Razecode Product Attachment relation table">
+        <column xsi:type="int" name="productlabel_id" unsigned="true" nullable="false" comment="Product Label ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        
+        <index referenceId="RAZECODE_PRODUCTLABEL_PRODUCT_REL_PRODUCTLABEL_ID" indexType="btree">
+            <column name="productlabel_id"/>
+        </index>
+
+        <index referenceId="RAZECODE_PRODUCTLABEL_PRODUCT_REL_PRODUCT_ID" indexType="btree">
+            <column name="product_id"/>
+        </index>
+
+        <!-- <constraint xsi:type="foreign" referenceId="RAZECODE_PRDLBL_PRDLBL_ID_RAZECODE_PRDLBL_PRD_REL_PRDLBL_ID" table="razecode_productlabel" column="productlabel_id" referenceTable="razecode_productlabel_product_rel" referenceColumn="productlabel_id"/>
+        
+        <constraint xsi:type="foreign" referenceId="RAZECODE_PRDLBL_PRD_REL_PRDLBL_ID_CAT_PRD_ENTT_ENTT_ID" table="razecode_productlabel" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id"/> -->
+
+    </table>
+
+    <table name="razecode_productlabel_product_rel_less_days" resource="default" comment="Razecode Product Attachment relation table for less than x days">
+        <column xsi:type="int" name="productlabel_id" unsigned="true" nullable="false" comment="Product Label ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        
+        <index referenceId="RAZECODE_PRODUCTLABEL_PRODUCT_REL_LESS_DAYS_PRODUCTLABEL_ID" indexType="btree">
+            <column name="productlabel_id"/>
+        </index>
+
+        <index referenceId="RAZECODE_PRODUCTLABEL_PRODUCT_REL_LESS_DAYS_PRODUCT_ID" indexType="btree">
+            <column name="product_id"/>
+        </index>
+        
+        <!-- <constraint xsi:type="foreign" referenceId="RAZECODE_PRDLBL_PRDLBL_ID_RAZECODE_PRDLBL_PRD_REL_LS_DS_PRDLBL_ID" table="razecode_productlabel" column="productlabel_id" referenceTable="razecode_productlabel_product_rel_less_days" referenceColumn="productlabel_id"/>
+        
+        <constraint xsi:type="foreign" referenceId="RAZECODE_PRDLBL_PRD_REL_LS_DS_PRDLBL_ID_CAT_PRD_ENTT_ENTT_ID" table="razecode_productlabel_product_rel_less_days" column="product_id" referenceTable="catalog_product_entity" referenceColumn="entity_id"/> -->
+
+    </table>
+    
+    <table name="catalogrule" resource="default">
+        <column xsi:type="text" name="promotion_rule" nullable="true" comment="Promotion rule"/>
+    </table>
+</schema>
