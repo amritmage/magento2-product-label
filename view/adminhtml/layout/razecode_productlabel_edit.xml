@@ -1,13 +1,20 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="admin-2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <update handle="editor"/>
+    <head>
+        <css src="Razecode_ProductLabel::css/label-designer.css"/>
+    </head>
     <body>
         <referenceContainer name="content">
             <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit" name="razecode_productlabel_edit"/>
         </referenceContainer>
+        <referenceContainer name="before.body.end">
+            <block class="Magento\Framework\View\Element\Template" name="razecode.productlabel.designer.init" template="Razecode_ProductLabel::productlabel/edit/designer_init.phtml"/>
+        </referenceContainer>
         <referenceContainer name="left">
             <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tabs" name="razecode_productlabel_edit_tabs">
                 <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Main" name="razecode_productlabel_edit_tab_main"/>
+                <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Designer" name="razecode_productlabel_edit_tab_designer"/>
                 <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Display" name="razecode_productlabel_edit_tab_display"/>
                 <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Scope" name="razecode_productlabel_edit_tab_scope"/>
                 <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Conditions" name="razecode_productlabel_edit_tab_conditions"/>
@@ -15,6 +22,10 @@
                 <action method="addTab">
                     <argument name="name" xsi:type="string">main_section</argument>
                     <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_main</argument>
+                </action>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">designer_section</argument>
+                    <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_designer</argument>
                 </action>
                 <action method="addTab">
                     <argument name="name" xsi:type="string">display_section</argument>

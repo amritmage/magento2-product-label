@@ -109,24 +109,6 @@ class Main extends \Magento\Backend\Block\Widget\Form\Generic implements \Magent
         );
 
         $fieldset->addField(
-            'label_position',
-            'select',
-            [
-                'name' => 'label_position',
-                'label' => __('Label position'),
-                'title' => __('Label position'),
-                'value' => 1,
-                'options' => ['' => __('---Select Position---'),
-                 'topleft' => __('Top Left'),
-                 'topright' => __('Top Right'),
-                 'bottomleft' => __('Bottom Left'),
-                 'bottomright' => __('Bottom Right'),
-                 'afterprice' => __('After Price')],
-                 'required' => true,
-            ]
-        );        
-
-        $fieldset->addField(
             'less_days',
             'text',
             [

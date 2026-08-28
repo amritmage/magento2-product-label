@@ -2,16 +2,10 @@
 
 namespace Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab;
 
-use Razecode\ProductLabel\Model\ProductLabel\Source\LabelType;
 use Razecode\ProductLabel\Model\ProductLabel\Source\SmartTemplate;
 
 class Display extends \Magento\Backend\Block\Widget\Form\Generic implements \Magento\Backend\Block\Widget\Tab\TabInterface
 {
-    /**
-     * @var LabelType
-     */
-    private $labelType;
-
     /**
      * @var SmartTemplate
      */
@@ -21,11 +15,9 @@ class Display extends \Magento\Backend\Block\Widget\Form\Generic implements \Mag
         \Magento\Backend\Block\Template\Context $context,
         \Magento\Framework\Registry $registry,
         \Magento\Framework\Data\FormFactory $formFactory,
-        LabelType $labelType,
         SmartTemplate $smartTemplate,
         array $data = []
     ) {
-        $this->labelType = $labelType;
         $this->smartTemplate = $smartTemplate;
         parent::__construct($context, $registry, $formFactory, $data);
     }
@@ -37,46 +29,10 @@ class Display extends \Magento\Backend\Block\Widget\Form\Generic implements \Mag
         $form->setHtmlIdPrefix('productlabel_');
         $fieldset = $form->addFieldset('display_fieldset', ['legend' => __('Display & Smart Rules')]);
 
-        $fieldset->addField('label_type', 'select', [
-            'name' => 'label_type',
-            'label' => __('Label Type'),
-            'title' => __('Label Type'),
-            'values' => $this->labelType->toOptionArray(),
-            'required' => true,
-        ]);
-
-        $fieldset->addField('label_text', 'text', [
-            'name' => 'label_text',
-            'label' => __('Label Text'),
-            'title' => __('Label Text'),
-            'note' => __('Used for text and CSS badge labels. Supports placeholders like {discount_percent}.'),
-        ]);
-
         $fieldset->addField('css_class', 'text', [
             'name' => 'css_class',
             'label' => __('CSS Class'),
             'title' => __('CSS Class'),
-        ]);
-
-        $fieldset->addField('text_color', 'text', [
-            'name' => 'text_color',
-            'label' => __('Text Color'),
-            'title' => __('Text Color'),
-            'note' => __('Example: #ffffff'),
-        ]);
-
-        $fieldset->addField('bg_color', 'text', [
-            'name' => 'bg_color',
-            'label' => __('Background Color'),
-            'title' => __('Background Color'),
-            'note' => __('Example: #e74c3c'),
-        ]);
-
-        $fieldset->addField('font_size', 'text', [
-            'name' => 'font_size',
-            'label' => __('Font Size'),
-            'title' => __('Font Size'),
-            'note' => __('Example: 14px'),
         ]);
 
         $fieldset->addField('alt_text', 'text', [

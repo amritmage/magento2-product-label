@@ -51,6 +51,17 @@
                     <label>Bestseller Product Limit</label>
                     <validate>validate-number</validate>
                 </field>
+                <field id="inheritance_enabled" translate="label" type="select" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable Variant Inheritance</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="inheritance_mode" translate="label" type="select" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Default Inheritance Mode</label>
+                    <source_model>Razecode\ProductLabel\Model\Config\Source\InheritanceMode</source_model>
+                    <depends>
+                        <field id="inheritance_enabled">1</field>
+                    </depends>
+                </field>
             </group>
         </section>
     </system>

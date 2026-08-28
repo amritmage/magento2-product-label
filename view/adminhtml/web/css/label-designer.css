@@ -1,0 +1,35 @@
+.razecode-label-designer {
+    margin-top: 10px;
+}
+
+.razecode-label-designer .designer-canvas-wrap {
+    max-width: 320px;
+}
+
+.razecode-label-designer .designer-product-placeholder {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    background: #f5f5f5;
+    border: 1px dashed #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+}
+
+.razecode-label-designer .designer-label-preview {
+    position: absolute;
+    z-index: 2;
+}
+
+.razecode-label-designer .designer-label-preview.topleft { top: 12px; left: 12px; }
+.razecode-label-designer .designer-label-preview.topright { top: 12px; right: 12px; }
+.razecode-label-designer .designer-label-preview.bottomleft { bottom: 12px; left: 12px; }
+.razecode-label-designer .designer-label-preview.bottomright { bottom: 12px; right: 12px; }
+.razecode-label-designer .designer-label-preview.afterprice { bottom: 40px; left: 50%; transform: translateX(-50%); }
+
+.razecode-label-designer .color-picker {
+    margin-left: 8px;
+    vertical-align: middle;
+}

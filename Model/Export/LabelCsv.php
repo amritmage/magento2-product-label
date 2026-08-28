@@ -23,7 +23,8 @@ class LabelCsv
             'productlabel_id', 'productlabel_name', 'is_active', 'label_type', 'label_image', 'label_text',
             'css_class', 'text_color', 'bg_color', 'font_size', 'label_position', 'sortorder', 'less_days',
             'category_group', 'date_from', 'date_to', 'store_ids', 'customer_group_ids', 'smart_template',
-            'stock_threshold', 'link_url', 'link_target', 'alt_text',
+            'stock_threshold', 'link_url', 'link_target', 'alt_text', 'designer_shape', 'designer_config',
+            'variant_inheritance',
         ];
 
         $lines = [implode(',', $headers)];

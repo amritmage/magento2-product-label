@@ -8,6 +8,8 @@ use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductColl
 use Magento\Customer\Api\GroupManagementInterface;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Store\Model\StoreManagerInterface;
+use Razecode\ProductLabel\Model\CatalogRule\LabelRepository;
+use Razecode\ProductLabel\Model\Product\InheritanceResolver;
 use Razecode\ProductLabel\Model\ProductLabel;
 use Razecode\ProductLabel\Model\ResourceModel\ProductLabel\CollectionFactory as LabelCollectionFactory;
 use Razecode\ProductLabel\Model\Rule\LabelRuleFactory;
@@ -57,6 +59,16 @@ class IndexBuilder
      */
     private $productFactory;
 
+    /**
+     * @var LabelRepository
+     */
+    private $catalogRuleLabelRepository;
+
+    /**
+     * @var InheritanceResolver
+     */
+    private $inheritanceResolver;
+
     public function __construct(
         ResourceConnection $resourceConnection,
         LabelCollectionFactory $labelCollectionFactory,
@@ -65,7 +77,9 @@ class IndexBuilder
         GroupManagementInterface $groupManagement,
         SmartTemplateEvaluator $smartTemplateEvaluator,
         LabelRuleFactory $labelRuleFactory,
-        ProductFactory $productFactory
+        ProductFactory $productFactory,
+        LabelRepository $catalogRuleLabelRepository,
+        InheritanceResolver $inheritanceResolver
     ) {
         $this->resourceConnection = $resourceConnection;
         $this->labelCollectionFactory = $labelCollectionFactory;
@@ -75,6 +89,8 @@ class IndexBuilder
         $this->smartTemplateEvaluator = $smartTemplateEvaluator;
         $this->labelRuleFactory = $labelRuleFactory;
         $this->productFactory = $productFactory;
+        $this->catalogRuleLabelRepository = $catalogRuleLabelRepository;
+        $this->inheritanceResolver = $inheritanceResolver;
     }
 
     public function reindexFull(): void
@@ -117,17 +133,22 @@ class IndexBuilder
             return;
         }
 
+        $affectedIds = $this->inheritanceResolver->expandProductIds(
+            $productIds,
+            \Razecode\ProductLabel\Model\ProductLabel\Source\VariantInheritance::BOTH
+        );
+
         $connection = $this->resourceConnection->getConnection();
         $connection->delete(
             $this->resourceConnection->getTableName(self::INDEX_TABLE),
-            ['product_id IN (?)' => $productIds]
+            ['product_id IN (?)' => $affectedIds]
         );
 
         $labels = $this->labelCollectionFactory->create();
         $labels->addFieldToFilter('is_active', 1);
 
         foreach ($labels as $label) {
-            $labelProductIds = array_intersect($this->getProductIdsForLabel($label), $productIds);
+            $labelProductIds = array_intersect($this->getProductIdsForLabel($label), $affectedIds);
             if ($labelProductIds) {
                 $this->insertIndexRows($label, $labelProductIds);
             }
@@ -195,7 +216,7 @@ class IndexBuilder
             );
         }
 
-        $productIds = array_merge($productIds, $this->getCatalogRuleProductIds($labelId));
+        $productIds = array_merge($productIds, $this->catalogRuleLabelRepository->getProductIdsByLabelId($labelId));
 
         if ($label->getData('conditions_serialized')) {
             $conditionIds = $this->getConditionMatchingProductIds($label);
@@ -206,29 +227,12 @@ class IndexBuilder
             }
         }
 
+        $productIds = $this->inheritanceResolver->expandProductIds(
+            $productIds,
+            (string)$label->getData('variant_inheritance')
+        );
+
         return array_values(array_unique(array_filter(array_map('intval', $productIds))));
-    }
-
-    /**
-     * @return int[]
-     */
-    private function getCatalogRuleProductIds(int $labelId): array
-    {
-        $connection = $this->resourceConnection->getConnection();
-        $select = $connection->select()
-            ->from(['crp' => $this->resourceConnection->getTableName('catalogrule_product')], ['product_id'])
-            ->join(
-                ['cr' => $this->resourceConnection->getTableName('catalogrule')],
-                'cr.rule_id = crp.rule_id',
-                []
-            )
-            ->where('cr.is_active = ?', 1)
-            ->where(
-                'FIND_IN_SET(?, cr.promotion_rule)',
-                $labelId
-            );
-
-        return array_map('intval', $connection->fetchCol($select));
     }
 
     /**
@@ -304,6 +308,8 @@ class IndexBuilder
             'link_url' => (string)$label->getData('link_url'),
             'link_target' => (string)($label->getData('link_target') ?: '_self'),
             'alt_text' => (string)$label->getData('alt_text'),
+            'designer_shape' => (string)($label->getData('designer_shape') ?: 'pill'),
+            'designer_config' => (string)$label->getData('designer_config'),
         ];
     }
 

@@ -1,29 +1,25 @@
 # Razecode Product Label (Pro)
 
-Magento 2 product label extension with indexer, smart rules, GraphQL, import/export, and analytics.
+Magento 2 product label extension with indexer, smart rules, GraphQL, import/export, analytics, visual designer, and variant inheritance.
 
 ## Features
 
-### Phase 1 — Foundation
-- **Label indexer** (`razecode_productlabel_index`) for fast storefront lookups
-- **Store view scope** — restrict labels to specific stores
-- **Customer group scope** — show labels per customer group
-- **Schedule** — `date_from` / `date_to` campaign dates
-- **Config** — max labels per product, per-page toggles
+### Core
+- Image, text, and CSS badge labels
+- Manual, category, catalog rule, smart template, and condition-based assignment
+- Label indexer for storefront performance
+- Store view + customer group scope
+- Campaign scheduling (`date_from` / `date_to`)
 
-### Phase 2 — Pro rules
-- **Label types** — image, text, CSS badge
-- **Condition builder** — Magento rule conditions tab on label edit
-- **Smart templates** — On Sale, New Product, Low Stock, Bestseller
-- **After-price position** — labels rendered next to product price
-- **Clickable labels** — optional link URL + target
-
-### Phase 3 — Enterprise
-- **GraphQL** — `razecode_labels` field on `ProductInterface`
-- **Import / Export** — CSV from admin grid toolbar
-- **Admin preview** — preview tab on label edit (enter SKU)
-- **Analytics** — impression/click tracking + admin report
-- **Duplicate label** — grid action + edit screen button
+### Pro
+- **Visual Label Designer** — live preview canvas with shape, color, font, and position controls
+- **Variant inheritance** — configurable/bundle/grouped parent ↔ variant label propagation
+- **Catalog rule labels** — stored in `razecode_productlabel_catalogrule_rel` (no core table modification)
+- GraphQL `razecode_labels` on products
+- CSV import/export
+- Admin SKU preview
+- Analytics (impressions, clicks, CTR)
+- Duplicate label action
 
 ## Install / upgrade
 
@@ -34,19 +30,57 @@ php bin/magento setup:di:compile
 php bin/magento cache:flush
 ```
 
-## Admin
+If upgrading from a version that stored labels in `catalogrule.promotion_rule`, run the migration command first (see Catalog price rules section below).
 
-- **Razecode → Product Labels** — manage labels
-- **Razecode → Label Analytics** — view impressions, clicks, CTR
-- **Stores → Configuration → Razecode → Product Label** — global settings
+## Admin tabs (label edit)
 
-## GraphQL example
+1. Label Information — name, image, categories, priority
+2. **Visual Designer** — live preview, colors, shapes, position, variant inheritance
+3. Display & Smart Rules — smart templates, links
+4. Scope & Schedule — stores, groups, dates
+5. Conditions — rule builder
+6. Preview — SKU preview
+7. Assign to product
+
+## Variant inheritance
+
+**Stores → Configuration → Razecode → Product Label**
+
+- **Enable Variant Inheritance** — master switch
+- **Default Inheritance Mode**:
+  - Parent → Variants (label on configurable/bundle/grouped applies to all children)
+  - Variant → Parent (label on simple variant shows on parent)
+  - Both Directions
+
+Per label, override via **Visual Designer → Variant Inheritance**.
+
+## Catalog price rules
+
+Promotion labels are linked via **Marketing → Catalog Price Rules → Promotion Label** multiselect. Data is stored in `razecode_productlabel_catalogrule_rel` — the module no longer modifies the core `catalogrule` table.
+
+### Upgrading from legacy `promotion_rule`
+
+If the old `catalogrule.promotion_rule` column still exists:
+
+```bash
+# Migrates data and drops the legacy column (recommended)
+php bin/magento razecode:productlabel:migrate-catalog-rules
+
+# Or drop the column only (after data is already in razecode_productlabel_catalogrule_rel)
+php bin/magento razecode:productlabel:drop-legacy-promotion-rule
+
+php bin/magento setup:upgrade
+php bin/magento indexer:reindex razecode_productlabel
+```
+
+`setup:upgrade` also runs data patches that migrate any remaining data and drop the legacy column automatically.
+
+## GraphQL
 
 ```graphql
 {
   products(filter: { sku: { eq: "SKU123" } }) {
     items {
-      sku
       razecode_labels {
         label_id
         type
@@ -62,9 +96,5 @@ php bin/magento cache:flush
 
 ## Cron
 
-- `razecode_productlabel_cron` — less-days product assignments (hourly)
-- `razecode_productlabel_reindex` — full label reindex (daily 2:30 AM)
-
-## CSV import/export
-
-Export/import columns include all label fields. Reindex runs automatically after import.
+- `razecode_productlabel_cron` — less-days assignments (hourly)
+- `razecode_productlabel_reindex` — full reindex (daily 2:30 AM)

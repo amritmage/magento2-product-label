@@ -32,5 +32,18 @@
     <type name="Magento\Catalog\Block\Product\Image">
         <plugin name="razecode_productlabel_image" type="Razecode\ProductLabel\Plugin\Catalog\Block\Product\ImagePlugin" sortOrder="10"/>
     </type>
-    <preference for="Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save" type="Razecode\ProductLabel\Controller\Adminhtml\CatalogRule\Promo\Catalog\Save"/>
+    <type name="Magento\CatalogRule\Model\Rule\DataProvider">
+        <plugin name="razecode_productlabel_catalogrule_data" type="Razecode\ProductLabel\Plugin\CatalogRule\RuleDataProviderPlugin" sortOrder="10"/>
+    </type>
+    <type name="Magento\CatalogRule\Api\CatalogRuleRepositoryInterface">
+        <plugin name="razecode_productlabel_catalogrule_save" type="Razecode\ProductLabel\Plugin\CatalogRule\RuleRepositoryPlugin" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="razecode_productlabel_migrate_catalog_rules" xsi:type="object">Razecode\ProductLabel\Console\Command\MigrateCatalogRuleLabelsCommand</item>
+                <item name="razecode_productlabel_drop_legacy_promotion_rule" xsi:type="object">Razecode\ProductLabel\Console\Command\DropLegacyPromotionRuleColumnCommand</item>
+            </argument>
+        </arguments>
+    </type>
 </config>

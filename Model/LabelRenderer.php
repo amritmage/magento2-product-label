@@ -101,7 +101,10 @@ class LabelRenderer
             case 'css':
                 $style = $this->buildInlineStyle($label);
                 $text = (string)($label['label_text'] ?? '');
-                $inner = '<span class="razecode-productlabel label-css ' . $this->escaper->escapeHtmlAttr((string)($label['css_class'] ?? 'label-badge')) . '" style="' . $this->escaper->escapeHtmlAttr($style) . '">'
+                $shapeClass = 'shape-' . ($label['designer_shape'] ?? 'pill');
+                $inner = '<span class="razecode-productlabel label-css ' . $shapeClass . ' '
+                    . $this->escaper->escapeHtmlAttr((string)($label['css_class'] ?? 'label-badge')) . '" style="'
+                    . $this->escaper->escapeHtmlAttr($style) . '">'
                     . $this->escaper->escapeHtml($text)
                     . '</span>';
                 break;
@@ -138,6 +141,33 @@ class LabelRenderer
         if (!empty($label['font_size'])) {
             $parts[] = 'font-size:' . $label['font_size'];
         }
+
+        $shape = (string)($label['designer_shape'] ?? 'pill');
+        switch ($shape) {
+            case 'pill':
+                $parts[] = 'border-radius:20px';
+                $parts[] = 'padding:6px 12px';
+                break;
+            case 'circle':
+                $parts[] = 'border-radius:50%';
+                $parts[] = 'padding:16px';
+                $parts[] = 'min-width:48px';
+                $parts[] = 'text-align:center';
+                break;
+            case 'ribbon':
+                $parts[] = 'border-radius:0';
+                $parts[] = 'transform:rotate(-8deg)';
+                $parts[] = 'box-shadow:0 2px 4px rgba(0,0,0,.2)';
+                break;
+            default:
+                $parts[] = 'border-radius:3px';
+                $parts[] = 'padding:4px 8px';
+                break;
+        }
+
+        $parts[] = 'display:inline-block';
+        $parts[] = 'font-weight:700';
+
         return implode(';', $parts);
     }
 }

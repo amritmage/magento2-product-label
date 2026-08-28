@@ -26,6 +26,9 @@
         <column xsi:type="varchar" name="link_url" length="512" nullable="true" comment="Label Link URL"/>
         <column xsi:type="varchar" name="link_target" length="16" nullable="true" default="_self" comment="Link Target"/>
         <column xsi:type="varchar" name="alt_text" length="255" nullable="true" comment="Image Alt Text"/>
+        <column xsi:type="varchar" name="designer_shape" length="32" nullable="true" default="pill" comment="Visual designer shape"/>
+        <column xsi:type="text" name="designer_config" nullable="true" comment="Visual designer JSON config"/>
+        <column xsi:type="varchar" name="variant_inheritance" length="32" nullable="true" default="use_config" comment="Variant inheritance mode"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="productlabel_id"/>
         </constraint>
@@ -80,6 +83,8 @@
         <column xsi:type="varchar" name="link_url" length="512" nullable="true" comment="Link URL"/>
         <column xsi:type="varchar" name="link_target" length="16" nullable="true" comment="Link Target"/>
         <column xsi:type="varchar" name="alt_text" length="255" nullable="true" comment="Alt Text"/>
+        <column xsi:type="varchar" name="designer_shape" length="32" nullable="true" comment="Designer Shape"/>
+        <column xsi:type="text" name="designer_config" nullable="true" comment="Designer Config"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="index_id"/>
         </constraint>
@@ -96,6 +101,18 @@
         </index>
     </table>
 
+    <table name="razecode_productlabel_catalogrule_rel" resource="default" comment="Catalog rule to label relation">
+        <column xsi:type="int" name="rule_id" unsigned="true" nullable="false" comment="Catalog Rule ID"/>
+        <column xsi:type="int" name="productlabel_id" unsigned="true" nullable="false" comment="Label ID"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="rule_id"/>
+            <column name="productlabel_id"/>
+        </constraint>
+        <index referenceId="RAZECODE_PRDLBL_CATRULE_LABEL" indexType="btree">
+            <column name="productlabel_id"/>
+        </index>
+    </table>
+
     <table name="razecode_productlabel_analytics" resource="default" comment="Product Label analytics">
         <column xsi:type="int" name="analytics_id" padding="11" unsigned="true" nullable="false" identity="true" comment="Analytics ID"/>
         <column xsi:type="int" name="productlabel_id" unsigned="true" nullable="false" comment="Label ID"/>
@@ -109,9 +126,5 @@
         <index referenceId="RAZECODE_PRDLBL_ANALYTICS_LABEL" indexType="btree">
             <column name="productlabel_id"/>
         </index>
-    </table>
-
-    <table name="catalogrule" resource="default">
-        <column xsi:type="text" name="promotion_rule" nullable="true" comment="Promotion rule"/>
     </table>
 </schema>

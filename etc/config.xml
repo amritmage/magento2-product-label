@@ -13,6 +13,8 @@
                 <low_stock_threshold>5</low_stock_threshold>
                 <bestseller_days>30</bestseller_days>
                 <bestseller_limit>100</bestseller_limit>
+                <inheritance_enabled>1</inheritance_enabled>
+                <inheritance_mode>parent_to_child</inheritance_mode>
             </general>
         </productlabel>
     </default>
