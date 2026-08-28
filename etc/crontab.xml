@@ -1,9 +1,11 @@
 <?xml version="1.0" ?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
-	<group id="default">
-		<job instance="Razecode\ProductLabel\Cron\LessDaysRule" method="execute" name="razecode_productlabel_cron">
-			<schedule>10 * * * *</schedule>
-		</job>
-	</group>
+    <group id="default">
+        <job instance="Razecode\ProductLabel\Cron\LessDaysRule" method="execute" name="razecode_productlabel_cron">
+            <schedule>10 * * * *</schedule>
+        </job>
+        <job instance="Razecode\ProductLabel\Cron\ReindexLabels" method="execute" name="razecode_productlabel_reindex">
+            <schedule>30 2 * * *</schedule>
+        </job>
+    </group>
 </config>
-

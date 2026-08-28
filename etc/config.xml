@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <productlabel>
+            <general>
+                <enable>1</enable>
+                <max_labels_per_product>5</max_labels_per_product>
+                <enable_category>1</enable_category>
+                <enable_search>1</enable_search>
+                <enable_product>1</enable_product>
+                <enable_related>1</enable_related>
+                <enable_analytics>1</enable_analytics>
+                <low_stock_threshold>5</low_stock_threshold>
+                <bestseller_days>30</bestseller_days>
+                <bestseller_limit>100</bestseller_limit>
+            </general>
+        </productlabel>
+    </default>
+</config>

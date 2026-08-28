@@ -13,6 +13,8 @@ class ProductLabelActions extends Column
     const CONTACTS_URL_PATH_EDIT = 'razecode/productlabel/edit';
     const CONTACTS_URL_PATH_DELETE = 'razecode/productlabel/delete';
 
+    const URL_PATH_DUPLICATE = 'razecode/productlabel/duplicate';
+
     /** @var UrlInterface */
     protected $urlBuilder;
 
@@ -57,6 +59,10 @@ class ProductLabelActions extends Column
                     $item[$name]['edit'] = [
                         'href' => $this->urlBuilder->getUrl($this->editUrl, ['productlabel_id' => $item['productlabel_id']]),
                         'label' => __('Edit')
+                    ];
+                    $item[$name]['duplicate'] = [
+                        'href' => $this->urlBuilder->getUrl(self::URL_PATH_DUPLICATE, ['productlabel_id' => $item['productlabel_id']]),
+                        'label' => __('Duplicate')
                     ];
                     $item[$name]['delete'] = [
                         'href' => $this->urlBuilder->getUrl(self::CONTACTS_URL_PATH_DELETE, ['productlabel_id' => $item['productlabel_id']]),

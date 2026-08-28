@@ -2,60 +2,29 @@
 
 namespace Razecode\ProductLabel\Model\ResourceModel;
 
-/**
- * ProductLabel mysql resource
- */
 class ProductLabel extends \Magento\Framework\Model\ResourceModel\Db\AbstractDb
 {
-
     const TBL_ATT_PRODUCT = 'razecode_productlabel_product_rel';
 
-    /**
-     * @var \Magento\Framework\Stdlib\DateTime\DateTime
-     */
-    protected $_date;
-
-    /**
-     * Construct
-     *
-     * @param \Magento\Framework\Model\ResourceModel\Db\Context $context
-     * @param \Magento\Framework\Stdlib\DateTime\DateTime $date
-     * @param string|null $resourcePrefix
-     */
-    public function __construct(
-        \Magento\Framework\Model\ResourceModel\Db\Context $context,
-        \Magento\Framework\Stdlib\DateTime\DateTime $date,
-        $resourcePrefix = null
-    ) {
-        parent::__construct($context, $resourcePrefix);
-        $this->_date = $date;
-    }
-
-    /**
-     * Initialize resource model
-     *
-     * @return void
-     */
     protected function _construct()
     {
         $this->_init('razecode_productlabel', 'productlabel_id');
     }
 
-    /**
-     * Process post data before saving
-     *
-     * @param \Magento\Framework\Model\AbstractModel $object
-     * @return $this
-     * @throws \Magento\Framework\Exception\LocalizedException
-     */
-    protected function _beforeSave(\Magento\Framework\Model\AbstractModel $object)
+    protected function _afterDelete(\Magento\Framework\Model\AbstractModel $object)
     {
-        if ($object->isObjectNew() && !$object->hasCreationTime()) {
-            $object->setCreationTime($this->_date->gmtDate());
-        }
+        $connection = $this->getConnection();
+        $labelId = (int)$object->getId();
 
-        $object->setUpdateTime($this->_date->gmtDate());
+        $connection->delete(
+            $this->getTable(self::TBL_ATT_PRODUCT),
+            ['productlabel_id = ?' => $labelId]
+        );
+        $connection->delete(
+            $this->getTable('razecode_productlabel_product_rel_less_days'),
+            ['productlabel_id = ?' => $labelId]
+        );
 
-        return parent::_beforeSave($object);
+        return parent::_afterDelete($object);
     }
 }

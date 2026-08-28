@@ -95,6 +95,27 @@
     font-size: 25px;
 }
 
+.razecode-productlabel.label-text,
+.razecode-productlabel.label-css {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.razecode-productlabel-wrapper.afterprice {
+    position: static !important;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.razecode-label-link {
+    text-decoration: none;
+}
+
 img.categoryLabelImage {
     width: 60px;
 }

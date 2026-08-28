@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Indexer/etc/indexer.xsd">
+    <indexer id="razecode_productlabel" view_id="razecode_productlabel" class="Razecode\ProductLabel\Model\Indexer\ProductLabel" shared_index="razecode_productlabel">
+        <title translate="true">Razecode Product Labels</title>
+        <description translate="true">Index product label assignments for storefront performance</description>
+    </indexer>
+</config>

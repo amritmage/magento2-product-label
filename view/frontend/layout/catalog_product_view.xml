@@ -1,19 +1,11 @@
 <?xml version="1.0"?>
-<!--
-/**
- * Razecode ProductLabel extension
- *
- * @category   Razecode
- * @package    Razecode_ProductLabel
- */
--->
-<page layout="1column" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../../../../lib/internal/Magento/Framework/View/Layout/etc/page_configuration.xsd">
+<page layout="1column" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head>
-        <css src="Razecode_ProductLabel/css/razecode-labels.css"/>
+        <css src="Razecode_ProductLabel::css/razecode-labels.css"/>
     </head>
     <body>
         <referenceContainer name="product.info.media">
-            <block class="Razecode\ProductLabel\Block\Product\ProductLabel"  name="product.promotion.label" before="product.info.media.image" template="Razecode_ProductLabel::product/view.phtml"/>
+            <block class="Razecode\ProductLabel\Block\Product\ProductLabel" name="product.promotion.label" before="product.info.media.image" template="Razecode_ProductLabel::product/view.phtml"/>
         </referenceContainer>
     </body>
 </page>

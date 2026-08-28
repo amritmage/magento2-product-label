@@ -2,198 +2,203 @@
 
 namespace Razecode\ProductLabel\Controller\Adminhtml\ProductLabel;
 
-use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
-use Magento\TestFramework\ErrorLog\Logger;
+use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
+use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\Exception\LocalizedException;
+use Razecode\ProductLabel\Helper\Data as Helper;
+use Razecode\ProductLabel\Model\Indexer\IndexBuilder;
 use Razecode\ProductLabel\Model\ProductLabelFactory;
+use Razecode\ProductLabel\Model\Rule\LabelRuleFactory;
 
-class Save extends \Magento\Backend\App\Action
+class Save extends AbstractProductLabel
 {
-    /**
-     * @var \Magento\Backend\Helper\Js
-     */
-    protected $_jsHelper;
-    
-    /**
-     * @var \Razecode\ProductLabel\Model\ProductLabelFactory
-     */
-    protected $_modelLabelsFactory;
+    public const ADMIN_RESOURCE = 'Razecode_ProductLabel::save';
 
-    /**
-     * \Magento\Backend\Helper\Js $jsHelper
-     * @param Action\Context $context
-     * @param ProductLabelFactory $modelLabelsFactory
-     */
+    private $jsHelper;
+    private $modelLabelsFactory;
+    private $helper;
+    private $resourceConnection;
+    private $productCollectionFactory;
+    private $indexBuilder;
+    private $labelRuleFactory;
+
     public function __construct(
         Context $context,
         \Magento\Backend\Helper\Js $jsHelper,
-        ProductLabelFactory $modelLabelsFactory
+        ProductLabelFactory $modelLabelsFactory,
+        Helper $helper,
+        ResourceConnection $resourceConnection,
+        ProductCollectionFactory $productCollectionFactory,
+        IndexBuilder $indexBuilder,
+        LabelRuleFactory $labelRuleFactory
     ) {
-        $this->_jsHelper = $jsHelper;
+        $this->jsHelper = $jsHelper;
+        $this->modelLabelsFactory = $modelLabelsFactory;
+        $this->helper = $helper;
+        $this->resourceConnection = $resourceConnection;
+        $this->productCollectionFactory = $productCollectionFactory;
+        $this->indexBuilder = $indexBuilder;
+        $this->labelRuleFactory = $labelRuleFactory;
         parent::__construct($context);
-        $this->_modelLabelsFactory = $modelLabelsFactory;        
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function _isAllowed() {
-        return true;
-    }
-
-    /**
-     * Save action
-     *
-     * @return \Magento\Framework\Controller\ResultInterface
-     */
-    public function execute() {
+    public function execute()
+    {
         $data = $this->getRequest()->getPostValue();
-        
-        /** @var \Magento\Backend\Model\View\Result\Redirect $resultRedirect */
         $resultRedirect = $this->resultRedirectFactory->create();
-        if ($data) {
 
-            /** @var \Razecode\ProductLabel\Model\ProductLabel $model */
-            $model = $this->_objectManager->create('Razecode\ProductLabel\Model\ProductLabel');
+        if (!$data) {
+            return $resultRedirect->setPath('*/*/');
+        }
 
-            $helper = $this->_objectManager->create('Razecode\ProductLabel\Helper\Data');
-            $id = $this->getRequest()->getParam('ProductLabel_id');
-            // if ($id) {
-            //     $model->load($id);
-            //     $uploadedFile = $model->getLabelImage();
-            //     if($uploadedFile) {
-            //               $imageFile = $helper->uploadedFile('label_image', $uploadedFile);
-            //               $model->setFile($imageFile);
-            //     }
-            // }
+        $id = (int)$this->getRequest()->getParam('productlabel_id');
+        $model = $this->modelLabelsFactory->create();
 
-            if(isset($data['category_group'])) {
-                $data['category_group'] = implode(',', $data['category_group']);
-            } else {
-                $data['category_group'] = '';
-            }
-            $model->setData($data);
-
-            try {
-                if (!empty($_FILES['label_image']['name'])) {
-                  $imageFile = $helper->uploadFile('label_image', $model);  
-                }
-                
-                $model->save();
-                if($data['less_days'] > 0) {
-                    $curDate = date("Y-m-d h:i:s"); 
-                    $from  = date('Y-m-d h:i:s', strtotime($curDate. ' - '.$data['less_days'].' days'));
-                
-                    $objectManager = \Magento\Framework\App\ObjectManager::getInstance();
-                    $collection = $objectManager->create('Magento\Catalog\Model\ResourceModel\Product\Collection')
-                    ->addAttributeToSelect('entity_id','created_at')
-                    ->addAttributeToFilter('created_at', array('lt' => $from));
-                    $productIds = array();
-                    foreach ($collection as $product) {
-                       $productIds[] = $product['entity_id'];
-                    }
-                    $this->saveLessDaysProducts($model, $productIds);
-                } else {
-                    $this->deleteLessDaysProduct($model);
-                }
-
-                $this->saveProducts($model, $data);
-
-                $this->messageManager->addSuccess(__('You saved this label.'));
-                $this->_objectManager->get('Magento\Backend\Model\Session')->setFormData(false);
-                if ($this->getRequest()->getParam('back')) {
-                    return $resultRedirect->setPath('*/*/edit', ['productlabel_id' => $model->getId(), '_current' => true]);
-                }
+        if ($id) {
+            $model->load($id);
+            if (!$model->getId()) {
+                $this->messageManager->addErrorMessage(__('This label no longer exists.'));
                 return $resultRedirect->setPath('*/*/');
-            } catch (\Magento\Framework\Exception\LocalizedException $e) {
-                $this->messageManager->addError($e->getMessage());
-            } catch (\RuntimeException $e) {
-                $this->messageManager->addError($e->getMessage());
-            } catch (\Exception $e) {
-                $this->messageManager->addException($e, __('Something went wrong while saving the label.'));
             }
-
-            $this->_getSession()->setFormData($data);
-            return $resultRedirect->setPath('*/*/edit', ['productlabel_id' => $this->getRequest()->getParam('productlabel_id')]);
         }
-        return $resultRedirect->setPath('*/*/');
-    }
 
-    public function saveLessDaysProducts($model, $productIds) {
+        $data = $this->normalizeArrayFields($data);
+
+        if (isset($data['conditions'])) {
+            $rule = $this->labelRuleFactory->create();
+            $rule->loadPost(['conditions' => $data['conditions']]);
+            $data['conditions_serialized'] = $rule->getConditionsSerialized();
+            unset($data['conditions']);
+        }
+
+        if (empty($data['label_type'])) {
+            $data['label_type'] = 'image';
+        }
+
+        $model->setData($data);
+
         try {
-            $oldProducts = (array) $model->getLessDaysProducts($model);
-            $newProducts = (array) $productIds;
-
-            $this->_resources = \Magento\Framework\App\ObjectManager::getInstance()->get('Magento\Framework\App\ResourceConnection');
-            $connection = $this->_resources->getConnection();
-
-            $table = $this->_resources->getTableName('razecode_productlabel_product_rel_less_days');
-            $insert = array_diff($newProducts, $oldProducts);
-            $delete = array_diff($oldProducts, $newProducts);
-
-            if ($delete) {
-                $where = ['productlabel_id = ?' => (int)$model->getId(), 'product_id IN (?)' => $delete];
-                $connection->delete($table, $where);
+            if (!empty($_FILES['label_image']['name'])) {
+                $this->helper->uploadFile('label_image', $model);
             }
 
-            if ($insert) {
-                $data = [];
-                foreach ($insert as $product_id) {
-                    $data[] = ['productlabel_id' => (int)$model->getId(), 'product_id' => (int)$product_id];
+            $model->save();
+
+            $lessDays = isset($data['less_days']) ? (int)$data['less_days'] : 0;
+            if ($lessDays > 0) {
+                $from = date('Y-m-d H:i:s', strtotime('-' . $lessDays . ' days'));
+                $collection = $this->productCollectionFactory->create();
+                $collection->addAttributeToSelect(['entity_id', 'created_at']);
+                $collection->addAttributeToFilter('created_at', ['lt' => $from]);
+                $productIds = [];
+                foreach ($collection as $product) {
+                    $productIds[] = (int)$product->getId();
                 }
-                $connection->insertMultiple($table, $data);
+                $this->saveLessDaysProducts($model, $productIds);
+            } else {
+                $this->deleteLessDaysProduct($model);
             }
-        } catch (Exception $e) {
-            $this->messageManager->addException($e, __('Something went wrong while saving the label.'));
+
+            $this->saveProducts($model, $data);
+            $this->indexBuilder->reindexByLabelId((int)$model->getId());
+
+            $this->messageManager->addSuccessMessage(__('You saved this label.'));
+            $this->_getSession()->setFormData(false);
+
+            if ($this->getRequest()->getParam('back')) {
+                return $resultRedirect->setPath('*/*/edit', ['productlabel_id' => $model->getId(), '_current' => true]);
+            }
+            return $resultRedirect->setPath('*/*/');
+        } catch (LocalizedException $e) {
+            $this->messageManager->addErrorMessage($e->getMessage());
+        } catch (\RuntimeException $e) {
+            $this->messageManager->addErrorMessage($e->getMessage());
+        } catch (\Exception $e) {
+            $this->messageManager->addExceptionMessage($e, __('Something went wrong while saving the label.'));
+        }
+
+        $this->_getSession()->setFormData($data);
+        return $resultRedirect->setPath('*/*/edit', ['productlabel_id' => $this->getRequest()->getParam('productlabel_id')]);
+    }
+
+    private function normalizeArrayFields(array $data): array
+    {
+        if (isset($data['category_group'])) {
+            $data['category_group'] = is_array($data['category_group'])
+                ? implode(',', $data['category_group']) : (string)$data['category_group'];
+        } else {
+            $data['category_group'] = '';
+        }
+
+        if (isset($data['store_ids'])) {
+            $data['store_ids'] = is_array($data['store_ids'])
+                ? implode(',', $data['store_ids']) : (string)$data['store_ids'];
+        } else {
+            $data['store_ids'] = '';
+        }
+
+        if (isset($data['customer_group_ids'])) {
+            $data['customer_group_ids'] = is_array($data['customer_group_ids'])
+                ? implode(',', $data['customer_group_ids']) : (string)$data['customer_group_ids'];
+        } else {
+            $data['customer_group_ids'] = '';
+        }
+
+        return $data;
+    }
+
+    private function saveLessDaysProducts($model, array $productIds): void
+    {
+        $oldProducts = (array)$model->getLessDaysProducts($model);
+        $connection = $this->resourceConnection->getConnection();
+        $table = $this->resourceConnection->getTableName('razecode_productlabel_product_rel_less_days');
+        $insert = array_diff($productIds, $oldProducts);
+        $delete = array_diff($oldProducts, $productIds);
+
+        if ($delete) {
+            $connection->delete($table, ['productlabel_id = ?' => (int)$model->getId(), 'product_id IN (?)' => $delete]);
+        }
+        if ($insert) {
+            $rows = [];
+            foreach ($insert as $productId) {
+                $rows[] = ['productlabel_id' => (int)$model->getId(), 'product_id' => (int)$productId];
+            }
+            $connection->insertMultiple($table, $rows);
         }
     }
 
-    public function deleteLessDaysProduct($model) {
-        try {
-            $delete = (array) $model->getLessDaysProducts($model);
-            $this->_resources = \Magento\Framework\App\ObjectManager::getInstance()->get('Magento\Framework\App\ResourceConnection');
-            $connection = $this->_resources->getConnection();
-
-            $table = $this->_resources->getTableName('razecode_productlabel_product_rel_less_days');
-            if ($delete) {
-                $where = ['productlabel_id = ?' => (int)$model->getId(), 'product_id IN (?)' => $delete];
-                $connection->delete($table, $where);
-            }
-        } catch (Exception $e) {
-            $this->messageManager->addException($e, __('Something went wrong while saving the label.'));
-        }
+    private function deleteLessDaysProduct($model): void
+    {
+        $this->resourceConnection->getConnection()->delete(
+            $this->resourceConnection->getTableName('razecode_productlabel_product_rel_less_days'),
+            ['productlabel_id = ?' => (int)$model->getId()]
+        );
     }
 
-    public function saveProducts($model, $post) {
-        if (isset($post['products'])) {
-            $productIds = $this->_jsHelper->decodeGridSerializedInput($post['products']);
-            try {
-                $oldProducts = (array) $model->getProducts($model);
-                $newProducts = (array) $productIds;
-
-                $this->_resources = \Magento\Framework\App\ObjectManager::getInstance()->get('Magento\Framework\App\ResourceConnection');
-                $connection = $this->_resources->getConnection();
-
-                $table = $this->_resources->getTableName(\Razecode\ProductLabel\Model\ResourceModel\ProductLabel::TBL_ATT_PRODUCT);
-                $insert = array_diff($newProducts, $oldProducts);
-                $delete = array_diff($oldProducts, $newProducts);
-
-                if ($delete) {
-                    $where = ['productlabel_id = ?' => (int)$model->getId(), 'product_id IN (?)' => $delete];
-                    $connection->delete($table, $where);
-                }
-
-                if ($insert) {
-                    $data = [];
-                    foreach ($insert as $product_id) {
-                        $data[] = ['productlabel_id' => (int)$model->getId(), 'product_id' => (int)$product_id];
-                    }
-                    $connection->insertMultiple($table, $data);
-                }
-            } catch (Exception $e) {
-                $this->messageManager->addException($e, __('Something went wrong while saving the label.'));
-            }
+    private function saveProducts($model, array $post): void
+    {
+        if (!isset($post['products'])) {
+            return;
         }
+        $productIds = $this->jsHelper->decodeGridSerializedInput($post['products']);
+        $oldProducts = (array)$model->getProducts($model);
+        $connection = $this->resourceConnection->getConnection();
+        $table = $this->resourceConnection->getTableName(
+            \Razecode\ProductLabel\Model\ResourceModel\ProductLabel::TBL_ATT_PRODUCT
+        );
+        $insert = array_diff($productIds, $oldProducts);
+        $delete = array_diff($oldProducts, $productIds);
 
+        if ($delete) {
+            $connection->delete($table, ['productlabel_id = ?' => (int)$model->getId(), 'product_id IN (?)' => $delete]);
+        }
+        if ($insert) {
+            $rows = [];
+            foreach ($insert as $productId) {
+                $rows[] = ['productlabel_id' => (int)$model->getId(), 'product_id' => (int)$productId];
+            }
+            $connection->insertMultiple($table, $rows);
+        }
     }
 }

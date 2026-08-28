@@ -1,21 +1,6 @@
 <?xml version="1.0"?>
-<!--
-/**
- * Razecode ProductLabel extension
- *
- * @category   Razecode
- * @package    Razecode_ProductLabel
- */
--->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head>
         <css src="Razecode_ProductLabel::css/razecode-labels.css"/>
     </head>
-    <body>
-        <referenceBlock name="search_result_list">
-            <action method="setTemplate">
-                <argument name="template" xsi:type="string">Razecode_ProductLabel::product/list.phtml</argument>
-            </action>
-        </referenceBlock>
-    </body>
 </page>

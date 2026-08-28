@@ -1,0 +1,29 @@
+<div class="admin__field">
+    <label class="admin__field-label" for="preview_sku"><?= $block->escapeHtml(__('Product SKU')) ?></label>
+    <div class="admin__field-control">
+        <input type="text" id="preview_sku" class="admin__control-text" placeholder="SKU"/>
+        <button type="button" class="action-default" id="preview_label_btn"><?= $block->escapeHtml(__('Preview Label')) ?></button>
+    </div>
+</div>
+<div id="preview_label_result" style="margin-top:20px; min-height:120px; border:1px solid #ccc; padding:15px; position:relative;"></div>
+<script>
+require(['jquery'], function ($) {
+    $('#preview_label_btn').on('click', function () {
+        var sku = $('#preview_sku').val();
+        if (!sku) {
+            alert('<?= $block->escapeJs(__('Please enter a SKU')) ?>');
+            return;
+        }
+        $.get('<?= $block->escapeUrl($block->getPreviewUrl()) ?>', {
+            sku: sku,
+            productlabel_id: <?= (int)$block->getLabelId() ?>
+        }, function (response) {
+            if (response.success) {
+                $('#preview_label_result').html(response.html);
+            } else {
+                alert(response.message || 'Preview failed');
+            }
+        });
+    });
+});
+</script>

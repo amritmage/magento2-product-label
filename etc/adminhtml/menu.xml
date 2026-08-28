@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
     <menu>
-		<add id="productlabel::top_level" module="Razecode_ProductLabel" resource="Razecode_ProductLabel::productlabel" sortOrder="81" title="Razecode"/>
-		
-		<add id="Razecode_ProductLabel::productlabel" title="Product Label" module="Razecode_ProductLabel" sortOrder="100" parent="productlabel::top_level" resource="Razecode_ProductLabel::productlabel" action="razecode/productlabel"/>
-	</menu>
+        <add id="productlabel::top_level" module="Razecode_ProductLabel" resource="Razecode_ProductLabel::productlabel" sortOrder="81" title="Razecode"/>
+        <add id="Razecode_ProductLabel::productlabel" title="Product Labels" module="Razecode_ProductLabel" sortOrder="100" parent="productlabel::top_level" resource="Razecode_ProductLabel::productlabel" action="razecode/productlabel"/>
+        <add id="Razecode_ProductLabel::analytics" title="Label Analytics" module="Razecode_ProductLabel" sortOrder="110" parent="productlabel::top_level" resource="Razecode_ProductLabel::productlabel" action="razecode/productlabel/analytics"/>
+    </menu>
 </config>

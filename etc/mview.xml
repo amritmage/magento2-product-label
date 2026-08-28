@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Mview/etc/mview.xsd">
+    <view id="razecode_productlabel" class="Razecode\ProductLabel\Model\Indexer\ProductLabel" group="indexer">
+        <subscriptions>
+            <table name="catalog_product_entity" entity_column="entity_id"/>
+            <table name="razecode_productlabel" entity_column="productlabel_id"/>
+            <table name="razecode_productlabel_product_rel" entity_column="product_id"/>
+            <table name="razecode_productlabel_product_rel_less_days" entity_column="product_id"/>
+        </subscriptions>
+    </view>
+</config>

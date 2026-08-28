@@ -2,79 +2,79 @@
 
 namespace Razecode\ProductLabel\Cron;
 
-use Razecode\ProductLabel\Model\ProductLabelFactory;
+use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
+use Magento\Framework\App\ResourceConnection;
+use Razecode\ProductLabel\Model\Indexer\IndexBuilder;
+use Razecode\ProductLabel\Model\ProductLabel;
+use Razecode\ProductLabel\Model\ResourceModel\ProductLabel\CollectionFactory;
 
-class LessDaysRule {
+class LessDaysRule
+{
+    private $collectionFactory;
+    private $productLabel;
+    private $resourceConnection;
+    private $productCollectionFactory;
+    private $indexBuilder;
 
-    protected $_logger;
-
-    /**
-     * @var \Razecode\ProductLabel\Model\ProductLabelFactory
-     */
-    protected $_modelLabelsFactory;
-
-    protected $_objectManager = null;
-
-    /**
-     * \Magento\Backend\Helper\Js $jsHelper
-     * @param Action\Context $context
-     * @param ProductLabelFactory $modelLabelsFactory
-     */
     public function __construct(
-        \Psr\Log\LoggerInterface $logger,
-        \Magento\Framework\ObjectManagerInterface $objectManager,
-        ProductLabelFactory $modelLabelsFactory
+        CollectionFactory $collectionFactory,
+        ProductLabel $productLabel,
+        ResourceConnection $resourceConnection,
+        ProductCollectionFactory $productCollectionFactory,
+        IndexBuilder $indexBuilder
     ) {
-        $this->_modelLabelsFactory = $modelLabelsFactory;
-        $this->_logger = $logger;
-        $this->_objectManager = $objectManager;
+        $this->collectionFactory = $collectionFactory;
+        $this->productLabel = $productLabel;
+        $this->resourceConnection = $resourceConnection;
+        $this->productCollectionFactory = $productCollectionFactory;
+        $this->indexBuilder = $indexBuilder;
     }
-    public function execute() {
-        $model = $this->_objectManager->create('Razecode\ProductLabel\Model\ProductLabel');
-        $LabelFactory = $this->_modelLabelsFactory->create();
-        $labelCollection = $LabelFactory->getCollection()
-                    ->addFieldToFilter('less_days', array('gt' => 0))
-                    ->addFieldToFilter('is_active', array('eq' => 1)); 
-        if(count($labelCollection->getData())) {
-            foreach ($labelCollection as $label) {
-                $curDate    = date("Y-m-d h:i:s"); 
-                $from       = date('Y-m-d h:i:s', strtotime($curDate. ' - '.$label['less_days'].' days'));
-                
-                $productCollection = $this->_objectManager->create('Magento\Catalog\Model\ResourceModel\Product\Collection')
-                ->addAttributeToSelect('entity_id','created_at')
-                ->addAttributeToFilter('created_at', array('lt' => $from));
-                $productIds = array();
-                foreach ($productCollection as $product) {
-                   $productIds[] = $product['entity_id'];
-                }
-                $this->saveLessDaysProducts($model, $productIds, $label['ProductLabel_id']);
+
+    public function execute()
+    {
+        $labelCollection = $this->collectionFactory->create();
+        $labelCollection->addFieldToFilter('less_days', ['gt' => 0]);
+        $labelCollection->addFieldToFilter('is_active', ['eq' => 1]);
+
+        foreach ($labelCollection as $label) {
+            $lessDays = (int)$label->getData('less_days');
+            $from = date('Y-m-d H:i:s', strtotime('-' . $lessDays . ' days'));
+
+            $productCollection = $this->productCollectionFactory->create();
+            $productCollection->addAttributeToSelect(['entity_id', 'created_at']);
+            $productCollection->addAttributeToFilter('created_at', ['lt' => $from]);
+
+            $productIds = [];
+            foreach ($productCollection as $product) {
+                $productIds[] = (int)$product->getId();
             }
+
+            $this->saveLessDaysProducts($productIds, (int)$label->getId());
+            $this->indexBuilder->reindexByLabelId((int)$label->getId());
         }
-        return $this;
     }
 
-    public function saveLessDaysProducts($model, $productIds, $labelId) {
-        $oldProducts = (array) $model->getLessDaysProductscron($labelId);
-        $newProducts = (array) $productIds;
-
-        $this->_resources = \Magento\Framework\App\ObjectManager::getInstance()->get('Magento\Framework\App\ResourceConnection');
-        $connection = $this->_resources->getConnection();
-
-        $table = $this->_resources->getTableName('razecode_productlabel_product_rel_less_days');
-        $insert = array_diff($newProducts, $oldProducts);
-        $delete = array_diff($oldProducts, $newProducts);
+    private function saveLessDaysProducts(array $productIds, int $labelId): void
+    {
+        $oldProducts = (array)$this->productLabel->getLessDaysProductscron($labelId);
+        $connection = $this->resourceConnection->getConnection();
+        $table = $this->resourceConnection->getTableName('razecode_productlabel_product_rel_less_days');
+        $insert = array_diff($productIds, $oldProducts);
+        $delete = array_diff($oldProducts, $productIds);
 
         if ($delete) {
-            $where = ['productlabel_id = ?' => (int)$labelId, 'product_id IN (?)' => $delete];
-            $connection->delete($table, $where);
+            $connection->delete(
+                $table,
+                ['productlabel_id = ?' => $labelId, 'product_id IN (?)' => $delete]
+            );
         }
 
         if ($insert) {
-            $data = [];
-            foreach ($insert as $product_id) {
-                $data[] = ['productlabel_id' => (int)$labelId, 'product_id' => (int)$product_id];
+            $rows = [];
+            foreach ($insert as $productId) {
+                $rows[] = ['productlabel_id' => $labelId, 'product_id' => (int)$productId];
             }
-            $connection->insertMultiple($table, $data);
+            $connection->insertMultiple($table, $rows);
         }
     }
 }

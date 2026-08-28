@@ -3,95 +3,69 @@
 namespace Razecode\ProductLabel\Controller\Adminhtml\ProductLabel;
 
 use Magento\Backend\App\Action;
+use Magento\Backend\App\Action\Context;
+use Magento\Framework\Registry;
+use Magento\Framework\View\Result\PageFactory;
+use Razecode\ProductLabel\Model\ProductLabelFactory;
 
-class Edit extends \Magento\Backend\App\Action
+class Edit extends AbstractProductLabel
 {
     /**
-     * Core registry
-     *
-     * @var \Magento\Framework\Registry
+     * @var Registry
      */
-    protected $_coreRegistry = null;
+    private $coreRegistry;
 
     /**
-     * @var \Magento\Framework\View\Result\PageFactory
+     * @var PageFactory
      */
-    protected $resultPageFactory;
+    private $resultPageFactory;
 
     /**
-     * @param Action\Context $context
-     * @param \Magento\Framework\View\Result\PageFactory $resultPageFactory
-     * @param \Magento\Framework\Registry $registry
+     * @var ProductLabelFactory
      */
+    private $productLabelFactory;
+
     public function __construct(
-        Action\Context $context,
-        \Magento\Framework\View\Result\PageFactory $resultPageFactory,
-        \Magento\Framework\Registry $registry
+        Context $context,
+        PageFactory $resultPageFactory,
+        Registry $registry,
+        ProductLabelFactory $productLabelFactory
     ) {
         $this->resultPageFactory = $resultPageFactory;
-        $this->_coreRegistry = $registry;
+        $this->coreRegistry = $registry;
+        $this->productLabelFactory = $productLabelFactory;
         parent::__construct($context);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    /*protected function _isAllowed()
-    {
-        return $this->_authorization->isAllowed('Razecode_ProductLabel::attachment_save');
-    }*/
-
-    /**
-     * Init actions
-     *
-     * @return \Magento\Backend\Model\View\Result\Page
-     */
-    protected function _initAction()
-    {
-        // load layout, set active menu and breadcrumbs
-        /** @var \Magento\Backend\Model\View\Result\Page $resultPage */
-        $resultPage = $this->resultPageFactory->create();
-        return $resultPage;
-    }
-
-    /**
-     * Edit ProductLabel
-     *
-     * @return \Magento\Backend\Model\View\Result\Page|\Magento\Backend\Model\View\Result\Redirect
-     * @SuppressWarnings(PHPMD.NPathComplexity)
-     */
     public function execute()
     {
-        $id = $this->getRequest()->getParam('productlabel_id');
-        $model = $this->_objectManager->create('Razecode\ProductLabel\Model\ProductLabel');
+        $id = (int)$this->getRequest()->getParam('productlabel_id');
+        $model = $this->productLabelFactory->create();
 
         if ($id) {
             $model->load($id);
             if (!$model->getId()) {
-                $this->messageManager->addError(__('This Label no longer exists.'));
-                /** \Magento\Backend\Model\View\Result\Redirect $resultRedirect */
-                $resultRedirect = $this->resultRedirectFactory->create();
-
-                return $resultRedirect->setPath('*/*/');
+                $this->messageManager->addErrorMessage(__('This Label no longer exists.'));
+                return $this->resultRedirectFactory->create()->setPath('*/*/');
             }
         }
 
-        $data = $this->_objectManager->get('Magento\Backend\Model\Session')->getFormData(true);
+        $data = $this->_getSession()->getFormData(true);
         if (!empty($data)) {
             $model->setData($data);
         }
 
-        $this->_coreRegistry->register('razecode_productlabel', $model);
+        $this->coreRegistry->register('razecode_productlabel', $model);
 
-        /** @var \Magento\Backend\Model\View\Result\Page $resultPage */
-        $resultPage = $this->_initAction();
+        $resultPage = $this->resultPageFactory->create();
         $resultPage->addBreadcrumb(
             $id ? __('Edit Product Label') : __('New Label'),
             $id ? __('Edit Product Label') : __('New Label')
         );
         $resultPage->getConfig()->getTitle()->prepend(__('Label'));
-        $resultPage->getConfig()->getTitle()
-            ->prepend($model->getId() ? 'Edit Label - ' . $model->getProductlabelName() : __('New Label'));
+        $resultPage->getConfig()->getTitle()->prepend(
+            $model->getId() ? __('Edit Label - %1', $model->getData('productlabel_name')) : __('New Label')
+        );
 
         return $resultPage;
     }

@@ -1,0 +1,12 @@
+<div class="page-main-actions" style="margin-bottom:15px;">
+    <div class="page-actions">
+        <a href="<?= $block->escapeUrl($block->getUrl('razecode/productlabel/export')) ?>" class="action-default">
+            <?= $block->escapeHtml(__('Export CSV')) ?>
+        </a>
+    </div>
+    <form action="<?= $block->escapeUrl($block->getUrl('razecode/productlabel/import')) ?>" method="post" enctype="multipart/form-data" style="display:inline-block; margin-left:10px;">
+        <?= $block->getBlockHtml('formkey') ?>
+        <input type="file" name="import_file" accept=".csv" required="required"/>
+        <button type="submit" class="action-default"><?= $block->escapeHtml(__('Import CSV')) ?></button>
+    </form>
+</div>

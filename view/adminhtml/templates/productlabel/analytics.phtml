@@ -1,0 +1,27 @@
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+            <tr>
+                <th><?= $block->escapeHtml(__('Label')) ?></th>
+                <th><?= $block->escapeHtml(__('Impressions')) ?></th>
+                <th><?= $block->escapeHtml(__('Clicks')) ?></th>
+                <th><?= $block->escapeHtml(__('CTR')) ?></th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($block->getSummaryRows() as $row): ?>
+            <?php
+            $impressions = (int)($row['impressions'] ?? 0);
+            $clicks = (int)($row['clicks'] ?? 0);
+            $ctr = $impressions > 0 ? round(($clicks / $impressions) * 100, 2) : 0;
+            ?>
+            <tr>
+                <td><?= $block->escapeHtml($row['productlabel_name'] ?? $row['productlabel_id']) ?></td>
+                <td><?= $impressions ?></td>
+                <td><?= $clicks ?></td>
+                <td><?= $ctr ?>%</td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>

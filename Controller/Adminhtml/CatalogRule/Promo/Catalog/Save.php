@@ -1,22 +1,17 @@
 <?php
-/**
- *
- * Copyright © Magento, Inc. All rights reserved.
- * See COPYING.txt for license details.
- */
+
 namespace Razecode\ProductLabel\Controller\Adminhtml\CatalogRule\Promo\Catalog;
 
-class Save extends \Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save {
- 
-    public function execute() {
-        if ($this->getRequest()->getPostValue()) {
+use Magento\Framework\Exception\LocalizedException;
 
-            /** @var \Magento\CatalogRule\Api\CatalogRuleRepositoryInterface $ruleRepository */
+class Save extends \Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save
+{
+    public function execute()
+    {
+        if ($this->getRequest()->getPostValue()) {
             $ruleRepository = $this->_objectManager->get(
                 \Magento\CatalogRule\Api\CatalogRuleRepositoryInterface::class
             );
-
-            /** @var \Magento\CatalogRule\Model\Rule $model */
             $model = $this->_objectManager->create(\Magento\CatalogRule\Model\Rule::class);
 
             try {
@@ -25,9 +20,11 @@ class Save extends \Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save 
                     ['request' => $this->getRequest()]
                 );
                 $data = $this->getRequest()->getPostValue();
-                if($data['promotion_rule']) {
+
+                if (!empty($data['promotion_rule']) && is_array($data['promotion_rule'])) {
                     $data['promotion_rule'] = implode(',', $data['promotion_rule']);
                 }
+
                 $id = $this->getRequest()->getParam('rule_id');
                 if ($id) {
                     $model = $ruleRepository->get($id);
@@ -36,7 +33,7 @@ class Save extends \Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save 
                 $validateResult = $model->validateData(new \Magento\Framework\DataObject($data));
                 if ($validateResult !== true) {
                     foreach ($validateResult as $errorMessage) {
-                        $this->messageManager->addError($errorMessage);
+                        $this->messageManager->addErrorMessage($errorMessage);
                     }
                     $this->_getSession()->setPageData($data);
                     $this->dataPersistor->set('catalog_rule', $data);
@@ -56,7 +53,7 @@ class Save extends \Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save 
 
                 $ruleRepository->save($model);
 
-                $this->messageManager->addSuccess(__('You saved the rule.'));
+                $this->messageManager->addSuccessMessage(__('You saved the rule.'));
                 $this->_objectManager->get(\Magento\Backend\Model\Session::class)->setPageData(false);
                 $this->dataPersistor->clear('catalog_rule');
 
@@ -79,9 +76,9 @@ class Save extends \Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog\Save 
                 }
                 return;
             } catch (LocalizedException $e) {
-                $this->messageManager->addError($e->getMessage());
+                $this->messageManager->addErrorMessage($e->getMessage());
             } catch (\Exception $e) {
-                $this->messageManager->addError(
+                $this->messageManager->addErrorMessage(
                     __('Something went wrong while saving the rule data. Please review the error log.')
                 );
                 $this->_objectManager->get(\Psr\Log\LoggerInterface::class)->critical($e);

@@ -3,16 +3,14 @@
     <acl>
         <resources>
             <resource id="Magento_Backend::admin">
-                <!-- <resource id="Razecode_ProductLabel::ProductLabel">
-                    <resource id="Razecode_ProductLabel::ProductLabel" title="Product Label" sortOrder="40">
-                        <resource id="Razecode_ProductLabel::save" title="Save" sortOrder="10" />
-                        <resource id="Razecode_ProductLabel::delete" title="Delete" sortOrder="20" />
-                    </resource>
-                </resource> -->
+                <resource id="Razecode_ProductLabel::productlabel" title="Product Labels" sortOrder="40">
+                    <resource id="Razecode_ProductLabel::save" title="Save Product Label" sortOrder="10"/>
+                    <resource id="Razecode_ProductLabel::delete" title="Delete Product Label" sortOrder="20"/>
+                </resource>
                 <resource id="Magento_Backend::stores">
                     <resource id="Magento_Backend::stores_settings">
                         <resource id="Magento_Config::config">
-                            <resource id="Razecode_ProductLabel::config_productlabel" title="Product Label Section" sortOrder="50" />
+                            <resource id="Razecode_ProductLabel::config_productlabel" title="Product Label Section" sortOrder="50"/>
                         </resource>
                     </resource>
                 </resource>

@@ -1,0 +1,20 @@
+type RazecodeProductLabel @doc(description: "Product label data") {
+    label_id: Int @doc(description: "Label ID")
+    name: String @doc(description: "Label name")
+    type: String @doc(description: "Label type: image, text, css")
+    text: String @doc(description: "Label text")
+    image_url: String @doc(description: "Label image URL")
+    position: String @doc(description: "Label position")
+    priority: Int @doc(description: "Sort order")
+    link_url: String @doc(description: "Click URL")
+    link_target: String @doc(description: "Link target")
+    css_class: String @doc(description: "CSS class")
+    text_color: String @doc(description: "Text color")
+    bg_color: String @doc(description: "Background color")
+    font_size: String @doc(description: "Font size")
+    alt_text: String @doc(description: "Image alt text")
+}
+
+extend interface ProductInterface {
+    razecode_labels: [RazecodeProductLabel] @doc(description: "Razecode product labels") @resolver(class: "Razecode\\ProductLabel\\Model\\Resolver\\Product\\Labels")
+}

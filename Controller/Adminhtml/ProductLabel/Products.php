@@ -2,47 +2,27 @@
 
 namespace Razecode\ProductLabel\Controller\Adminhtml\ProductLabel;
 
-use Magento\Backend\App\Action;
-use Magento\TestFramework\ErrorLog\Logger;
+use Magento\Backend\App\Action\Context;
+use Magento\Framework\View\Result\LayoutFactory;
 
-class Products extends \Magento\Backend\App\Action
+class Products extends AbstractProductLabel
 {
-
     /**
-     * @var \Magento\Framework\View\Result\LayoutFactory
+     * @var LayoutFactory
      */
-    protected $_resultLayoutFactory;
+    private $resultLayoutFactory;
 
-    /**
-     * @param \Magento\Framework\View\Result\LayoutFactory $resultLayoutFactory
-     * @param Action\Context $context
-     */
-    public function __construct(
-        Action\Context $context,
-        \Magento\Framework\View\Result\LayoutFactory $resultLayoutFactory
-    ) {
-        parent::__construct($context);
-        $this->_resultLayoutFactory = $resultLayoutFactory;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function _isAllowed()
+    public function __construct(Context $context, LayoutFactory $resultLayoutFactory)
     {
-        return true;
+        $this->resultLayoutFactory = $resultLayoutFactory;
+        parent::__construct($context);
     }
 
-    /**
-     * Save action
-     *
-     * @return \Magento\Framework\Controller\ResultInterface
-     */
     public function execute()
     {
-        $resultLayout = $this->_resultLayoutFactory->create();
+        $resultLayout = $this->resultLayoutFactory->create();
         $resultLayout->getLayout()->getBlock('productlabel.edit.tab.products')
-                     ->setInProducts($this->getRequest()->getPost('productlabel_products', null));
+            ->setInProducts($this->getRequest()->getPost('productlabel_products', null));
 
         return $resultLayout;
     }

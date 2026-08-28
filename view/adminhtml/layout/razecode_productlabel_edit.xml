@@ -8,16 +8,36 @@
         <referenceContainer name="left">
             <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tabs" name="razecode_productlabel_edit_tabs">
                 <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Main" name="razecode_productlabel_edit_tab_main"/>
+                <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Display" name="razecode_productlabel_edit_tab_display"/>
+                <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Scope" name="razecode_productlabel_edit_tab_scope"/>
+                <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Conditions" name="razecode_productlabel_edit_tab_conditions"/>
+                <block class="Razecode\ProductLabel\Block\Adminhtml\ProductLabel\Edit\Tab\Preview" name="razecode_productlabel_edit_tab_preview"/>
                 <action method="addTab">
                     <argument name="name" xsi:type="string">main_section</argument>
                     <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_main</argument>
+                </action>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">display_section</argument>
+                    <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_display</argument>
+                </action>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">scope_section</argument>
+                    <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_scope</argument>
+                </action>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">conditions_section</argument>
+                    <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_conditions</argument>
+                </action>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">preview_section</argument>
+                    <argument name="block" xsi:type="string">razecode_productlabel_edit_tab_preview</argument>
                 </action>
                 <action method="addTab">
                     <argument name="name" xsi:type="string">razecode_productlabel</argument>
                     <argument name="block" xsi:type="array">
                         <item name="label" xsi:type="string">Assign to product</item>
                         <item name="title" xsi:type="string">Assign to product</item>
-                        <item name="url" xsi:type="helper" helper="Razecode\ProductLabel\Helper\Data::getProductLabelUrl"></item>
+                        <item name="url" xsi:type="helper" helper="Razecode\ProductLabel\Helper\Data::getProductLabelUrl"/>
                         <item name="class" xsi:type="string">ajax</item>
                     </argument>
                 </action>

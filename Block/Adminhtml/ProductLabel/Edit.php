@@ -53,6 +53,26 @@ class Edit extends \Magento\Backend\Block\Widget\Form\Container
         );
 
         $this->buttonList->update('delete', 'label', __('Delete Label'));
+
+        if ($this->_coreRegistry->registry('razecode_productlabel')
+            && $this->_coreRegistry->registry('razecode_productlabel')->getId()) {
+            $this->buttonList->add(
+                'duplicate',
+                [
+                    'label' => __('Duplicate'),
+                    'onclick' => 'setLocation(\'' . $this->getDuplicateUrl() . '\')',
+                    'class' => 'duplicate',
+                ],
+                -90
+            );
+        }
+    }
+
+    public function getDuplicateUrl()
+    {
+        return $this->getUrl('*/*/duplicate', [
+            'productlabel_id' => $this->_coreRegistry->registry('razecode_productlabel')->getId(),
+        ]);
     }
 
     /**
